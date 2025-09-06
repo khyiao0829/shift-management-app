@@ -4,23 +4,33 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 
 function CalendarView() {
-  const [events, setEvents] = useState([]);
+  const [selectedEvent, setSelectedEvent] = useState(null);
 
   const handleDateClick = (arg) => {
-    const title = prompt("근무자 이름을 입력하세요");
-    if (title) {
-      setEvents([...events, { title: `근무: ${title}`, date: arg.dateStr }]);
-    }
+    setSelectedEvent({
+      start: arg.dateStr,
+      end: arg.dateStr,
+      display: "background", // 배경 색상
+      backgroundColor: "#bfdbfe", // Tailwind bg-blue-200 색상
+    });
   };
+
+  const events = selectedEvent ? [selectedEvent] : [];
 
   return (
     <div className="p-4 max-w-4xl mx-auto">
       <FullCalendar
         plugins={[dayGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
-        events={events}
         dateClick={handleDateClick}
+        events={events}
         height="auto"
+        headerToolbar={{ left: "", center: "title", right: "" }}
+        dayHeaderClassNames={(arg) => {
+          if (arg.date.getDay() === 0) return "text-red-500 font-bold";
+          if (arg.date.getDay() === 6) return "text-blue-500 font-bold";
+          return "";
+        }}
       />
     </div>
   );
